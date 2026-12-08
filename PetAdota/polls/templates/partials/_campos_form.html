@@ -1,0 +1,30 @@
+{# Renderiza os campos de um formulário Django com markup do Bootstrap. Uso: {% include "partials/_campos_form.html" with form=form %} #}
+{% if form.non_field_errors %}
+    <div class="alert alert-danger" role="alert">
+        {% for erro in form.non_field_errors %}
+            <div><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ erro }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+
+{% for campo in form.visible_fields %}
+    {% if campo.field.widget.input_type == "checkbox" %}
+        <div class="form-check form-switch mb-3 {% if campo.errors %}has-error{% endif %}">
+            {{ campo }}
+            <label class="form-check-label fw-semibold" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {% if campo.help_text %}<div class="form-text">{{ campo.help_text|safe }}</div>{% endif %}
+            {% for erro in campo.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+        </div>
+    {% else %}
+        <div class="mb-3 {% if campo.errors %}has-error{% endif %}">
+            <label for="{{ campo.id_for_label }}" class="form-label fw-semibold">
+                {{ campo.label }}{% if campo.field.required %}<span class="text-danger ms-1">*</span>{% endif %}
+            </label>
+            {{ campo }}
+            {% if campo.help_text %}<div class="form-text">{{ campo.help_text|safe }}</div>{% endif %}
+            {% for erro in campo.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+        </div>
+    {% endif %}
+{% endfor %}

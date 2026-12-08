@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Animais por categoria{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h1 class="page-title h2 mb-1"><i class="bi bi-tags me-2"></i>Categoria: {{ categoria|upper }}</h1>
+    <p class="text-body-secondary mb-0">Animais disponíveis nesta categoria.</p>
+</div>
+
+<ul class="nav nav-pills gap-1 mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if categoria == 'gato' %}active{% endif %}" href="{% url 'polls:lista_categoria' 'gato' %}">🐱 Gatos</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if categoria == 'cachorro' %}active{% endif %}" href="{% url 'polls:lista_categoria' 'cachorro' %}">🐶 Cachorros</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if categoria == 'outro' %}active{% endif %}" href="{% url 'polls:lista_categoria' 'outro' %}">🐾 Outros</a>
+    </li>
+</ul>
+
+{% if lista_itens %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        {% for item in lista_itens %}
+            {% include "partials/_card_animal.html" with animal=item %}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="display-3 mb-2">🔍</div>
+            <p class="lead text-body-secondary mb-0">Nenhum registro encontrado.</p>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

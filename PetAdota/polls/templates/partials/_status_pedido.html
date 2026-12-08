@@ -1,0 +1,8 @@
+{# Badge do status do pedido. Uso: {% include "partials/_status_pedido.html" with status=pedido.status_pedido label=pedido.get_status_pedido_display %} #}
+{% if status == "AC" %}
+    <span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>{{ label }}</span>
+{% elif status == "REC" %}
+    <span class="badge rounded-pill text-bg-danger"><i class="bi bi-x-circle me-1"></i>{{ label }}</span>
+{% else %}
+    <span class="badge rounded-pill text-bg-warning"><i class="bi bi-hourglass-split me-1"></i>{{ label }}</span>
+{% endif %}

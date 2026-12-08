@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastrar oferta{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7 col-xl-6">
+        <div class="card">
+            <div class="card-header bg-white border-0 pt-4 px-4 px-md-5">
+                <h1 class="page-title h3 mb-0"><i class="bi bi-gift me-2"></i>Cadastrar oferta de doação</h1>
+            </div>
+
+            <div class="card-body px-4 px-md-5 pb-4">
+                <div class="alert alert-light border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" role="note">
+                    <span><i class="bi bi-info-circle me-1"></i>Seu animal ainda não está na lista?</span>
+                    <a href="{% url 'polls:cadastro_animal' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Cadastrar animal
+                    </a>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% include "partials/_campos_form.html" with form=form %}
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-end mt-4">
+                        <a href="{% url 'polls:listar_ofertas' %}" class="btn btn-outline-secondary">Voltar para as ofertas</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1"></i>Cadastrar oferta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

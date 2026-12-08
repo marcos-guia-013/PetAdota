@@ -1,0 +1,8 @@
+{# Badge do status da oferta. Uso: {% include "partials/_status_oferta.html" with status=oferta.status label=oferta.get_status_display %} #}
+{% if status == "DIS" %}
+    <span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>{{ label }}</span>
+{% elif status == "PRC" %}
+    <span class="badge rounded-pill text-bg-warning"><i class="bi bi-hourglass-split me-1"></i>{{ label }}</span>
+{% else %}
+    <span class="badge rounded-pill text-bg-secondary"><i class="bi bi-house-heart me-1"></i>{{ label }}</span>
+{% endif %}

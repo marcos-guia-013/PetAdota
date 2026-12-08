@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Pedidos de doação{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title h2 mb-1"><i class="bi bi-envelope-heart me-2"></i>Pedidos de doação</h1>
+        <p class="text-body-secondary mb-0">Acompanhe os pedidos que você fez e os que recebeu.</p>
+    </div>
+
+    <a href="{% url 'polls:criar_pedido' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Cadastrar novo pedido
+    </a>
+</div>
+
+{% if pedidos %}
+    <div class="list-group shadow-sm">
+        {% for pedido in pedidos %}
+            <div class="list-group-item p-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h2 class="h5 mb-0">Pedido {{ pedido.pk }}</h2>
+                            {% include "partials/_status_pedido.html" with status=pedido.status_pedido label=pedido.get_status_pedido_display %}
+                        </div>
+                        <p class="text-body-secondary small mb-0">
+                            <i class="bi bi-balloon-heart me-1"></i>{{ pedido.id_ofertaDoacao.animal.get_especie_display }}
+                            <span class="mx-1">·</span>
+                            <i class="bi bi-person me-1"></i>{{ pedido.id_usuario.nome }}
+                            <span class="mx-1">·</span>
+                            <i class="bi bi-calendar3 me-1"></i>{{ pedido.data_pedido|date:"d/m/Y" }}
+                        </p>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex">
+                        <a href="{% url 'polls:detalhes_pedido' pedido.pk %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-eye me-1"></i>Ver detalhes
+                        </a>
+                        {% if user.is_authenticated and pedido.id_ofertaDoacao.doador.conta_id == user.id %}
+                            <a href="{% url 'polls:atualizar_pedido' pedido.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil me-1"></i>Atualizar
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="display-3 mb-2">📭</div>
+            <p class="lead text-body-secondary mb-0">Nenhum pedido cadastrado.</p>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

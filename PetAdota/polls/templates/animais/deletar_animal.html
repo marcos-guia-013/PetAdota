@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Excluir animal{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-top border-danger border-4">
+            <div class="card-body p-4 p-md-5 text-center">
+                <div class="display-4 text-danger mb-3"><i class="bi bi-exclamation-triangle"></i></div>
+                <h1 class="h3 mb-3">Excluir animal</h1>
+
+                <p class="text-body-secondary mb-4">
+                    Tem certeza de que deseja excluir o animal
+                    <strong class="text-body">{{ animal.get_especie_display }}</strong>?
+                    Essa ação não pode ser desfeita.
+                </p>
+
+                <form method="POST" class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>Confirmar exclusão
+                    </button>
+
+                    <a href="{% url 'polls:detalhes_animal' animal.pk %}" class="btn btn-outline-secondary px-4">
+                        Cancelar
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

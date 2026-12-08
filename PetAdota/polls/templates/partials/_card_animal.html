@@ -1,0 +1,45 @@
+{# Card de animal usado nas listagens. Uso: {% include "partials/_card_animal.html" with animal=animal %} #}
+<div class="col">
+    <div class="card h-100 card-hover overflow-hidden">
+        <div class="position-relative">
+            {% include "partials/_foto_animal.html" with animal=animal %}
+            {% if animal.adotado %}
+                <span class="badge rounded-pill text-bg-secondary badge-float"><i class="bi bi-house-heart me-1"></i>Adotado</span>
+            {% else %}
+                <span class="badge rounded-pill text-bg-success badge-float"><i class="bi bi-check-circle me-1"></i>Disponível</span>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <h2 class="h5 card-title mb-2">{{ animal.get_especie_display }}</h2>
+
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge text-bg-light border"><i class="bi bi-rulers me-1"></i>{{ animal.get_porte_display }}</span>
+                <span class="badge text-bg-light border"><i class="bi bi-calendar3 me-1"></i>{{ animal.data_nasc|date:"d/m/Y" }}</span>
+            </div>
+
+            <p class="card-text text-body-secondary mb-0">{{ animal.descricao|truncatechars:120 }}</p>
+        </div>
+
+        <div class="card-footer bg-white border-0 pt-0 pb-3">
+            <div class="d-grid gap-2">
+                <a href="{% url 'polls:detalhes_animal' animal.pk %}" class="btn btn-primary">
+                    <i class="bi bi-eye me-1"></i>Ver detalhes
+                </a>
+
+                {% if user.is_authenticated and animal.responsavel.conta_id == user.id %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'polls:atualizar_animal' animal.pk %}" class="btn btn-outline-primary btn-sm flex-fill">
+                            <i class="bi bi-pencil me-1"></i>Atualizar
+                        </a>
+                        {% if not animal.ofertadoacao_set.exists %}
+                            <a href="{% url 'polls:deletar_animal' animal.pk %}" class="btn btn-outline-danger btn-sm flex-fill">
+                                <i class="bi bi-trash me-1"></i>Excluir
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

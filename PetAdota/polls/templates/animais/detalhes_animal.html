@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes do animal{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'polls:listar_animais' %}">Animais</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detalhes</li>
+    </ol>
+</nav>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-5">
+        {% include "partials/_foto_animal.html" with animal=animal grande=True %}
+    </div>
+
+    <div class="col-lg-7">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <h1 class="page-title display-6 mb-0">{{ animal.get_especie_display }}</h1>
+            {% if animal.adotado %}
+                <span class="badge rounded-pill text-bg-secondary"><i class="bi bi-house-heart me-1"></i>Adotado</span>
+            {% else %}
+                <span class="badge rounded-pill text-bg-success"><i class="bi bi-check-circle me-1"></i>Disponível para adoção</span>
+            {% endif %}
+        </div>
+
+        <div class="row g-3 my-3">
+            <div class="col-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="info-label"><i class="bi bi-rulers me-1"></i>Porte</div>
+                        <div class="fw-semibold fs-5">{{ animal.get_porte_display }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="info-label"><i class="bi bi-calendar3 me-1"></i>Nascimento</div>
+                        <div class="fw-semibold fs-5">{{ animal.data_nasc|date:"d/m/Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="info-label"><i class="bi bi-card-text me-1"></i>Descrição</div>
+                <p class="mb-0">{{ animal.descricao|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 d-sm-flex">
+            {% if user.is_authenticated and animal.responsavel.conta_id == user.id %}
+                <a href="{% url 'polls:atualizar_animal' animal.pk %}" class="btn btn-primary">
+                    <i class="bi bi-pencil me-1"></i>Atualizar informações
+                </a>
+            {% endif %}
+
+            {% if user.is_authenticated and animal.responsavel.conta_id == user.id and not animal.ofertadoacao_set.exists %}
+                <a href="{% url 'polls:deletar_animal' animal.pk %}" class="btn btn-outline-danger">
+                    <i class="bi bi-trash me-1"></i>Excluir animal
+                </a>
+            {% endif %}
+
+            <a href="{% url 'polls:listar_animais' %}" class="btn btn-outline-secondary ms-sm-auto">
+                <i class="bi bi-arrow-left me-1"></i>Voltar para a listagem
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

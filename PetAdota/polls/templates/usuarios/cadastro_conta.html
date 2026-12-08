@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Criar conta{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8 col-xl-7">
+        <div class="card">
+            <div class="card-header bg-white border-0 pt-4 px-4 px-md-5">
+                <h1 class="page-title h3 mb-1"><i class="bi bi-person-plus me-2"></i>Criar conta no PetAdota</h1>
+                <p class="text-body-secondary mb-0">Leva menos de um minuto para começar a adotar ou doar.</p>
+            </div>
+
+            <div class="card-body px-4 px-md-5 pb-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <h2 class="h5 text-primary border-bottom pb-2 mb-3 mt-2">
+                        <i class="bi bi-person-vcard me-1"></i>Dados pessoais
+                    </h2>
+                    {% include "partials/_campos_form.html" with form=usuario_form %}
+
+                    <h2 class="h5 text-primary border-bottom pb-2 mb-3 mt-4">
+                        <i class="bi bi-shield-lock me-1"></i>Dados de acesso
+                    </h2>
+                    {% include "partials/_campos_form.html" with form=conta_form %}
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check2-circle me-1"></i>Criar conta
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-center text-body-secondary mt-4 mb-0">
+                    Já possui uma conta?
+                    <a href="{% url 'polls:login' %}" class="fw-semibold">Entrar</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{% include "partials/_mascaras.html" %}
+{% endblock %}

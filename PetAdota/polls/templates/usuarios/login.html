@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-sm-10 col-md-8 col-lg-5 col-xl-4">
+        <div class="card">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <img src="/static/favicon.png?v=2" alt="" width="64" height="64" class="rounded-4 mb-3">
+                    <h1 class="page-title h3 mb-1">Entrar no PetAdota</h1>
+                    <p class="text-body-secondary mb-0">Que bom ter você de volta! 🐾</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for erro in form.non_field_errors %}
+                                <div><i class="bi bi-exclamation-triangle-fill me-1"></i>{{ erro }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label fw-semibold">Usuário</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" name="username" id="id_username"
+                                   class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+                                   value="{{ form.username.value|default_if_none:'' }}"
+                                   maxlength="150" autocapitalize="none" autocomplete="username" autofocus required>
+                        </div>
+                        {% for erro in form.username.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="id_password" class="form-label fw-semibold">Senha</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password" id="id_password"
+                                   class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                                   autocomplete="current-password" required>
+                        </div>
+                        {% for erro in form.password.errors %}<div class="invalid-feedback d-block">{{ erro }}</div>{% endfor %}
+                    </div>
+
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Entrar
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-center text-body-secondary mt-4 mb-0">
+                    Não possui uma conta?
+                    <a href="{% url 'polls:cadastro' %}" class="fw-semibold">Cadastre-se</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

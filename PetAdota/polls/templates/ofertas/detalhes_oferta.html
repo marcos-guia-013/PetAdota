@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhes da oferta{% endblock %}
+
+{% block content %}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'polls:listar_ofertas' %}">Ofertas</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detalhes</li>
+    </ol>
+</nav>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-5">
+        {% include "partials/_foto_animal.html" with animal=oferta.animal grande=True %}
+    </div>
+
+    <div class="col-lg-7">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h1 class="page-title display-6 mb-0">{{ oferta.animal.get_especie_display }}</h1>
+            {% include "partials/_status_oferta.html" with status=oferta.status label=oferta.get_status_display %}
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="info-label"><i class="bi bi-rulers me-1"></i>Porte</div>
+                        <div class="fw-semibold">{{ oferta.animal.get_porte_display }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-label"><i class="bi bi-calendar3 me-1"></i>Data de criação</div>
+                        <div class="fw-semibold">{{ oferta.data_criacao|date:"d/m/Y H:i" }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="info-label"><i class="bi bi-person me-1"></i>Doador</div>
+                        <div class="fw-semibold">{{ oferta.doador }}</div>
+                    </div>
+                    {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
+                        <div class="col-sm-6">
+                            <div class="info-label"><i class="bi bi-geo-alt me-1"></i>Endereço</div>
+                            <div class="fw-semibold">{{ oferta.endereco }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="info-label"><i class="bi bi-card-text me-1"></i>Sobre o animal</div>
+                <p class="mb-0">{{ oferta.animal.descricao|linebreaksbr }}</p>
+            </div>
+        </div>
+
+        {% if oferta.descricao %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="info-label"><i class="bi bi-chat-left-text me-1"></i>Sobre a oferta</div>
+                    <p class="mb-0">{{ oferta.descricao|linebreaksbr }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="d-grid gap-2 d-sm-flex mt-4">
+            {% if user.is_authenticated and oferta.doador.conta_id != user.id and oferta.status == "DIS" and not oferta.animal.adotado %}
+                <a href="{% url 'polls:criar_pedido' %}" class="btn btn-accent fw-semibold">
+                    <i class="bi bi-heart-fill me-1"></i>Solicitar adoção
+                </a>
+            {% endif %}
+
+            {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
+                <a href="{% url 'polls:atualizar_oferta' oferta.pk %}" class="btn btn-primary">
+                    <i class="bi bi-pencil me-1"></i>Atualizar oferta
+                </a>
+            {% endif %}
+
+            <a href="{% url 'polls:listar_ofertas' %}" class="btn btn-outline-secondary ms-sm-auto">
+                <i class="bi bi-arrow-left me-1"></i>Voltar
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

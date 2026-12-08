@@ -1,0 +1,9 @@
+{# Foto do animal ou um emoji de fallback. Uso: {% include "partials/_foto_animal.html" with animal=animal grande=True %} #}
+{% if animal.foto %}
+    <img src="{{ animal.foto }}" alt="Foto do animal: {{ animal.get_especie_display }}" loading="lazy"
+         class="{% if grande %}pet-photo-lg shadow-sm{% else %}pet-photo{% endif %}">
+{% else %}
+    <div class="pet-placeholder {% if grande %}pet-placeholder-lg{% endif %}" role="img" aria-label="Sem foto">
+        {% if animal.especie == "GAT" %}🐱{% elif animal.especie == "CAC" %}🐶{% else %}🐾{% endif %}
+    </div>
+{% endif %}
