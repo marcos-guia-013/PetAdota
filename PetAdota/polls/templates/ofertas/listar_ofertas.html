@@ -84,6 +84,15 @@
                             <a href="{% url 'polls:detalhes_oferta' oferta.pk %}" class="btn btn-primary">
                                 <i class="bi bi-eye me-1"></i>Ver detalhes
                             </a>
+                            {% if user.is_authenticated and oferta.doador.conta_id != user.id and oferta.status == "DIS" and not oferta.animal.adotado %}
+                                <form method="post" action="{% url 'polls:criar_pedido' %}" class="d-grid">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="id_ofertaDoacao" value="{{ oferta.pk }}">
+                                    <button type="submit" class="btn btn-accent btn-sm fw-semibold">
+                                        <i class="bi bi-heart-fill me-1"></i>Solicitar adoção
+                                    </button>
+                                </form>
+                            {% endif %}
                             {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
                                 <a href="{% url 'polls:atualizar_oferta' oferta.pk %}" class="btn btn-outline-primary btn-sm">
                                     <i class="bi bi-pencil me-1"></i>Atualizar oferta
