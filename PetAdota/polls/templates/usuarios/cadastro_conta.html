@@ -1,30 +1,44 @@
-
 {% extends "base.html" %}
 
 {% block title %}Criar conta{% endblock %}
 
 {% block content %}
 
-<h2>Criar conta no PetAdota</h2>
+<div style="display:flex; justify-content:center; padding: 24px 0;">
+    <div class="form-box" style="max-width:580px; width:100%;">
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="font-size:2.5rem; margin-bottom:8px;">🐾</div>
+            <h2 style="font-size:1.4rem; margin:0;">Criar conta no PetAdota</h2>
+            <p style="color:var(--cinza-texto); font-size:0.92rem; margin-top:6px;">
+                Ajude animais a encontrarem um lar!
+            </p>
+        </div>
 
-<form method="post">
-    {% csrf_token %}
+        <form method="post">
+            {% csrf_token %}
 
-    <h3>Dados pessoais</h3>
-    {{ usuario_form.as_p }}
+            <h3 style="font-size:1rem; color:var(--verde-escuro); border-bottom:1px solid var(--cinza-borda); padding-bottom:8px; margin-bottom:12px;">
+                Dados pessoais
+            </h3>
+            {{ usuario_form.as_p }}
 
-    <h3>Dados de acesso</h3>
-    {{ conta_form.as_p }}
+            <h3 style="font-size:1rem; color:var(--verde-escuro); border-bottom:1px solid var(--cinza-borda); padding-bottom:8px; margin:20px 0 12px;">
+                Dados de acesso
+            </h3>
+            {{ conta_form.as_p }}
 
-    <button type="submit">Criar conta</button>
-</form>
+            <button type="submit" style="width:100%; margin-top:12px; padding:11px;">Criar conta</button>
+        </form>
 
-<p>
-    Já possui uma conta?
-    <a href="{% url 'polls:login' %}">Entrar</a>
-</p>
+        <p style="text-align:center; margin-top:18px; font-size:0.92rem; color:var(--cinza-texto);">
+            Já tem conta?
+            <a href="{% url 'polls:login' %}">Entrar</a>
+        </p>
+    </div>
+</div>
 
 <script>
+    // Lógica original preservada
     document.getElementById("id_cpf").addEventListener("input", function() {
         this.value = this.value.replace(/\D/g, "").slice(0, 11);
     });
@@ -45,4 +59,3 @@
 </script>
 
 {% endblock %}
-

@@ -3,32 +3,65 @@
 {% block title %}Detalhes da oferta{% endblock %}
 
 {% block content %}
-    <h1>Detalhes da oferta</h1>
 
-    {% if oferta.animal.foto %}
-        <img src="{{ oferta.animal.foto }}" width="300" alt="Foto do animal">
-    {% endif %}
+<a href="{% url 'polls:listar_ofertas' %}" style="font-size:0.9rem; color:var(--cinza-texto);">
+    ← Voltar para ofertas
+</a>
 
-    <p><strong>Animal:</strong> {{ oferta.animal }}</p>
-    <p><strong>Doador:</strong> {{ oferta.doador }}</p>
-    {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
-        <p><strong>Endereço:</strong> {{ oferta.endereco }}</p>
-    {% endif %}
-    <p><strong>Descrição:</strong> {{ oferta.descricao }}</p>
-    <p><strong>Data de criação:</strong> {{ oferta.data_criacao }}</p>
-    <p><strong>Status:</strong> {{ oferta.get_status_display }}</p>
+<div style="margin-top:20px;">
+    <article>
+        <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start;">
 
-    {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
-        <a href="{% url 'polls:atualizar_oferta' oferta.pk %}">
-            Atualizar oferta
-        </a>
-    {% endif %}
+            {% if oferta.animal.foto %}
+                <img src="{{ oferta.animal.foto }}" alt="Foto do animal"
+                     style="width:260px; height:200px; object-fit:cover; border-radius:12px; flex-shrink:0;">
+            {% else %}
+                <div style="width:260px; height:200px; background:var(--verde-suave); border-radius:12px;
+                            display:flex; align-items:center; justify-content:center; font-size:5rem; flex-shrink:0;">
+                    🐾
+                </div>
+            {% endif %}
 
-    {% if user.is_authenticated and oferta.doador.conta_id != user.id and oferta.status == "DIS" and not oferta.animal.adotado %}
-        <a href="{% url 'polls:criar_pedido' %}">Solicitar adoção</a>
-    {% endif %}
+            <div style="flex:1; min-width:200px;">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+                    <h1 style="margin:0; font-size:1.5rem;">{{ oferta.animal }}</h1>
+                    {% if oferta.status == 'DIS' %}
+                        <span class="badge badge-disponivel">Disponível</span>
+                    {% elif oferta.status == 'PRC' %}
+                        <span class="badge badge-processo">Em processo</span>
+                    {% else %}
+                        <span class="badge badge-adotado">Adotado</span>
+                    {% endif %}
+                </div>
 
-    <a href="{% url 'polls:listar_ofertas' %}">
-        Voltar
-    </a>
+                <p><strong>Doador:</strong> {{ oferta.doador }}</p>
+
+                {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
+                    <p><strong>Endereço:</strong> {{ oferta.endereco }}</p>
+                {% endif %}
+
+                {% if oferta.descricao %}
+                    <p>{{ oferta.descricao }}</p>
+                {% endif %}
+
+                <p style="font-size:0.85rem; color:var(--cinza-texto);">
+                    Publicada em {{ oferta.data_criacao|date:"d/m/Y \à\s H:i" }}
+                </p>
+
+                <div class="card-acoes" style="margin-top:20px;">
+                    {% if user.is_authenticated and oferta.doador.conta_id == user.id %}
+                        <a class="btn" href="{% url 'polls:atualizar_oferta' oferta.pk %}">Editar oferta</a>
+                    {% endif %}
+
+                    {% if user.is_authenticated and oferta.doador.conta_id != user.id and oferta.status == "DIS" and not oferta.animal.adotado %}
+                        <a class="btn" style="background:var(--laranja);" href="{% url 'polls:criar_pedido' %}">
+                            🐾 Solicitar adoção
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
+
 {% endblock %}

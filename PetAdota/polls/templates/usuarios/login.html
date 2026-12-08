@@ -1,24 +1,31 @@
-
 {% extends "base.html" %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Entrar{% endblock %}
 
 {% block content %}
 
-<h2>Entrar no PetAdota</h2>
+<div style="display:flex; justify-content:center; padding: 24px 0;">
+    <div class="form-box">
+        <div style="text-align:center; margin-bottom:24px;">
+            <div style="font-size:2.5rem; margin-bottom:8px;">🐾</div>
+            <h2 style="font-size:1.4rem; margin:0;">Entrar no PetAdota</h2>
+            <p style="color:var(--cinza-texto); font-size:0.92rem; margin-top:6px;">
+                Bem-vindo de volta!
+            </p>
+        </div>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" style="width:100%; margin-top:8px; padding:11px;">Entrar</button>
+        </form>
 
-    <input type="hidden" name="next" value="{{ next }}">
-
-    <button type="submit">Entrar</button>
-</form>
-
-<p>
-    Não possui uma conta?
-    <a href="{% url 'polls:cadastro' %}">Cadastre-se</a>
-</p>
+        <p style="text-align:center; margin-top:18px; font-size:0.92rem; color:var(--cinza-texto);">
+            Não tem conta?
+            <a href="{% url 'polls:cadastro' %}">Cadastre-se grátis</a>
+        </p>
+    </div>
+</div>
 
 {% endblock %}

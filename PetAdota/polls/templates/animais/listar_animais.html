@@ -1,60 +1,72 @@
 {% extends "base.html" %}
 
-{% block title %}Animais cadastrados{% endblock %}
+{% block title %}Animais disponíveis{% endblock %}
 
 {% block content %}
 
-<h1>Animais disponíveis</h1>
+<div class="secao-header">
+    <h1>🐶 Animais disponíveis</h1>
+    {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'polls:cadastro_animal' %}">+ Cadastrar animal</a>
+    {% endif %}
+</div>
 
-{% if user.is_authenticated %}
-    <a href="{% url 'polls:cadastro_animal' %}">Cadastrar novo animal</a>
+{% if animais %}
+    {% for animal in animais %}
+        <article>
+            <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start;">
+
+                {% if animal.foto %}
+                    <img src="{{ animal.foto }}" alt="Foto de {{ animal.get_especie_display }}"
+                         style="width:160px; height:130px; object-fit:cover; border-radius:10px; flex-shrink:0;">
+                {% else %}
+                    <div style="width:160px; height:130px; background:var(--verde-suave); border-radius:10px;
+                                display:flex; align-items:center; justify-content:center; font-size:3rem; flex-shrink:0;">
+                        {% if animal.get_especie_display == "Gato" %}🐱{% elif animal.get_especie_display == "Cachorro" %}🐶{% else %}🐾{% endif %}
+                    </div>
+                {% endif %}
+
+                <div style="flex:1; min-width:200px;">
+                    <h2>{{ animal.get_especie_display }}
+                        <span style="font-size:0.8rem; font-weight:600; color:var(--cinza-texto); margin-left:6px;">
+                            Porte {{ animal.get_porte_display }}
+                        </span>
+                    </h2>
+                    <p>{{ animal.descricao }}</p>
+                    <p><strong>Nascimento:</strong> {{ animal.data_nasc }}</p>
+                    <p>
+                        <strong>Status:</strong>
+                        {% if animal.adotado %}
+                            <span class="badge badge-adotado">Adotado</span>
+                        {% else %}
+                            <span class="badge badge-disponivel">Disponível</span>
+                        {% endif %}
+                    </p>
+
+                    <div class="card-acoes">
+                        <a class="btn btn-secundario" href="{% url 'polls:detalhes_animal' animal.pk %}">Ver detalhes</a>
+
+                        {% if user.is_authenticated and animal.responsavel.conta_id == user.id %}
+                            <a class="btn" href="{% url 'polls:atualizar_animal' animal.pk %}">Editar</a>
+                        {% endif %}
+
+                        {% if user.is_authenticated and animal.responsavel.conta_id == user.id and not animal.ofertadoacao_set.exists %}
+                            <a class="btn btn-perigo" href="{% url 'polls:deletar_animal' animal.pk %}">Excluir</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="vazio">
+        <div class="vazio-icon">🐾</div>
+        <p>Nenhum animal disponível no momento.</p>
+        {% if user.is_authenticated %}
+            <br>
+            <a class="btn" href="{% url 'polls:cadastro_animal' %}">Cadastrar o primeiro animal</a>
+        {% endif %}
+    </div>
 {% endif %}
-
-{% for animal in animais %}
-
-    <article>
-        <h2>{{ animal.get_especie_display }}</h2>
-
-        {% if animal.foto %}
-            <img src="{{ animal.foto }}" width="200" alt="Foto do animal">
-        {% endif %}
-
-        <p><strong>Porte:</strong> {{ animal.get_porte_display }}</p>
-        <p><strong>Data de nascimento:</strong> {{ animal.data_nasc }}</p>
-        <p><strong>Descrição:</strong> {{ animal.descricao }}</p>
-
-        <p>
-            <strong>Status:</strong>
-            {% if animal.adotado %}
-                Adotado
-            {% else %}
-                Disponível para adoção
-            {% endif %}
-        </p>
-
-        <a href="{% url 'polls:detalhes_animal' animal.pk %}">
-            Ver detalhes
-        </a>
-
-        {% if user.is_authenticated and animal.responsavel.conta_id == user.id %}
-            <a href="{% url 'polls:atualizar_animal' animal.pk %}">
-                Atualizar
-            </a>
-        {% endif %}
-
-        {% if user.is_authenticated and animal.responsavel.conta_id == user.id and not animal.ofertadoacao_set.exists %}
-            <a href="{% url 'polls:deletar_animal' animal.pk %}">
-                Excluir
-            </a>
-        {% endif %}
-    </article>
-
-    <hr>
-
-{% empty %}
-
-    <p>Nenhum animal cadastrado.</p>
-
-{% endfor %}
 
 {% endblock %}

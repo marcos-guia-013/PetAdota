@@ -4,43 +4,50 @@
 
 {% block content %}
 
-<h1>Detalhes do animal</h1>
-
-<h2>{{ animal.get_especie_display }}</h2>
-
-{% if animal.foto %}
-    <img src="{{ animal.foto }}" width="300" alt="Foto do animal">
-{% endif %}
-
-<p><strong>Porte:</strong> {{ animal.get_porte_display }}</p>
-
-<p><strong>Data de nascimento:</strong> {{ animal.data_nasc }}</p>
-
-<p><strong>Descrição:</strong> {{ animal.descricao }}</p>
-
-<p>
-    <strong>Status:</strong>
-    {% if animal.adotado %}
-        Adotado
-    {% else %}
-        Disponível para adoção
-    {% endif %}
-</p>
-
-{% if user.is_authenticated and animal.responsavel.conta_id == user.id %}
-    <a href="{% url 'polls:atualizar_animal' animal.pk %}">
-        Atualizar informações
-    </a>
-{% endif %}
-
-{% if user.is_authenticated and animal.responsavel.conta_id == user.id and not animal.ofertadoacao_set.exists %}
-    <a href="{% url 'polls:deletar_animal' animal.pk %}">
-        Excluir animal
-    </a>
-{% endif %}
-
-<a href="{% url 'polls:listar_animais' %}">
-    Voltar para a listagem
+<a href="{% url 'polls:listar_animais' %}" style="font-size:0.9rem; color:var(--cinza-texto);">
+    ← Voltar para animais
 </a>
+
+<div style="margin-top:20px;">
+    <article>
+        <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start;">
+
+            {% if animal.foto %}
+                <img src="{{ animal.foto }}" alt="Foto do animal"
+                     style="width:260px; height:200px; object-fit:cover; border-radius:12px; flex-shrink:0;">
+            {% else %}
+                <div style="width:260px; height:200px; background:var(--verde-suave); border-radius:12px;
+                            display:flex; align-items:center; justify-content:center; font-size:5rem; flex-shrink:0;">
+                    {% if animal.get_especie_display == "Gato" %}🐱{% elif animal.get_especie_display == "Cachorro" %}🐶{% else %}🐾{% endif %}
+                </div>
+            {% endif %}
+
+            <div style="flex:1; min-width:200px;">
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+                    <h1 style="margin:0; font-size:1.5rem;">{{ animal.get_especie_display }}</h1>
+                    {% if animal.adotado %}
+                        <span class="badge badge-adotado">Adotado</span>
+                    {% else %}
+                        <span class="badge badge-disponivel">Disponível para adoção</span>
+                    {% endif %}
+                </div>
+
+                <p><strong>Porte:</strong> {{ animal.get_porte_display }}</p>
+                <p><strong>Data de nascimento:</strong> {{ animal.data_nasc }}</p>
+                <p style="margin-top:10px;">{{ animal.descricao }}</p>
+
+                <div class="card-acoes" style="margin-top:20px;">
+                    {% if user.is_authenticated and animal.responsavel.conta_id == user.id %}
+                        <a class="btn" href="{% url 'polls:atualizar_animal' animal.pk %}">Editar</a>
+                    {% endif %}
+
+                    {% if user.is_authenticated and animal.responsavel.conta_id == user.id and not animal.ofertadoacao_set.exists %}
+                        <a class="btn btn-perigo" href="{% url 'polls:deletar_animal' animal.pk %}">Excluir</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </article>
+</div>
 
 {% endblock %}
