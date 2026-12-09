@@ -2,12 +2,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView, TemplateView, DetailView, DeleteView, UpdateView, FormView
+from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.views.decorators.http import require_POST
 from . import models
-from .forms import AnimalForm, UsuarioForm, OfertaDoacaoForm, PedidoDoacaoForm, CadastroForm, AtualizarPedidoForm
+from .forms import AnimalForm, UsuarioForm, OfertaDoacaoForm, PedidoDoacaoForm, CadastroForm
 
 
 class ListarAnimais(ListView):
@@ -110,6 +113,21 @@ class ListarOfertas(ListView):
         return context
 
 
+class MinhasOfertas(LoginRequiredMixin, ListView):
+    model = models.OfertaDoacao
+    template_name = "ofertas/minhas_ofertas.html"
+    context_object_name = "ofertas"
+
+    def get_queryset(self):
+        return (
+            models.OfertaDoacao.objects
+            .filter(doador__conta=self.request.user)
+            .select_related("animal", "doador")
+            .annotate(total_pedidos=Count("pedidodoacao"))
+            .order_by("-data_criacao")
+        )
+
+
 class CriarOferta(LoginRequiredMixin, CreateView):
     model = models.OfertaDoacao
     form_class = OfertaDoacaoForm
@@ -136,6 +154,27 @@ class DetalhesOferta(DetailView):
     context_object_name = "oferta"
     template_name = "ofertas/detalhes_oferta.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        oferta = self.object
+        usuario = self.request.user
+        eh_doador = usuario.is_authenticated and oferta.doador.conta_id == usuario.id
+        context["eh_doador"] = eh_doador
+
+        if eh_doador:
+            pedidos = list(
+                oferta.pedidodoacao_set
+                .select_related("id_usuario")
+                .order_by("data_pedido")
+            )
+            context["pedidos"] = pedidos
+            context["tem_pedido_aceito"] = any(
+                p.status_pedido == models.PedidoDoacao.StatusPedido.ACEITO
+                for p in pedidos
+            )
+
+        return context
+
 
 class AtualizarOferta(LoginRequiredMixin, UpdateView):
     model = models.OfertaDoacao
@@ -160,41 +199,91 @@ class ListarPedidos(LoginRequiredMixin, ListView):
     context_object_name = "pedidos"
 
     def get_queryset(self):
-        queryset = models.PedidoDoacao.objects.filter(
-            Q(id_usuario__conta=self.request.user) |
-            Q(id_ofertaDoacao__doador__conta=self.request.user)
+        return (
+            models.PedidoDoacao.objects
+            .filter(id_usuario__conta=self.request.user)
+            .select_related("id_ofertaDoacao__animal", "id_ofertaDoacao__doador")
+            .order_by("-data_pedido")
         )
-
-        usuario_id = self.kwargs.get("usuario_id")
-
-        if usuario_id:
-            queryset = queryset.filter(
-                id_ofertaDoacao__doador__id_usuario=usuario_id
-            )
-
-        return queryset
 
 
 class CriarPedido(LoginRequiredMixin, CreateView):
+
     model = models.PedidoDoacao
     form_class = PedidoDoacaoForm
     template_name = "pedidos/criar_pedido.html"
     success_url = reverse_lazy("polls:listar_pedidos")
 
+    def ofertas_disponiveis(self):
+        return models.OfertaDoacao.objects.filter(
+            status="DIS",
+            animal__adotado=False
+        ).exclude(doador__conta=self.request.user)
+
+    def dispatch(self, request, *args, **kwargs):
+        oferta_pk = kwargs.get("oferta_pk")
+
+        if oferta_pk and request.user.is_authenticated:
+            oferta = get_object_or_404(models.OfertaDoacao, pk=oferta_pk)
+            motivo = self.motivo_indisponivel(oferta)
+
+            if motivo:
+                messages.error(request, motivo)
+                return redirect("polls:detalhes_oferta", pk=oferta.pk)
+
+        return super().dispatch(request, *args, **kwargs)
+
+    def motivo_indisponivel(self, oferta):
+        usuario = models.Usuario.objects.filter(conta=self.request.user).first()
+
+        if usuario is None:
+            return "Complete seu cadastro de usuário antes de solicitar uma adoção."
+
+        if oferta.doador_id == usuario.pk:
+            return "Você não pode solicitar a adoção da sua própria oferta."
+
+        if oferta.status != "DIS" or oferta.animal.adotado:
+            return "Esta oferta não está mais disponível para adoção."
+
+        if models.PedidoDoacao.objects.filter(
+            id_usuario=usuario,
+            id_ofertaDoacao=oferta
+        ).exists():
+            return "Você já solicitou a adoção deste animal."
+
+        return None
+
+    def get_initial(self):
+        initial = super().get_initial()
+        oferta_pk = self.kwargs.get("oferta_pk")
+
+        if oferta_pk:
+            initial["id_ofertaDoacao"] = oferta_pk
+
+        return initial
+
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
-        form.fields["id_ofertaDoacao"].queryset = (
-            models.OfertaDoacao.objects.filter(
-                status="DIS",
-                animal__adotado=False
-            ).exclude(doador__conta=self.request.user)
-        )
+        campo = form.fields["id_ofertaDoacao"]
+        campo.queryset = self.ofertas_disponiveis()
+
+        if self.kwargs.get("oferta_pk"):
+            # A oferta é a da URL; o valor enviado no POST é ignorado.
+            campo.disabled = True
+
         return form
 
     def form_valid(self, form):
-        usuario = get_object_or_404(
-            models.Usuario, conta=self.request.user
-        )
+        usuario = models.Usuario.objects.filter(
+            conta=self.request.user
+        ).first()
+
+        if usuario is None:
+            messages.error(
+                self.request,
+                "Complete seu cadastro de usuário antes de solicitar uma adoção."
+            )
+            return redirect("polls:listar_ofertas")
 
         oferta = form.cleaned_data["id_ofertaDoacao"]
 
@@ -206,7 +295,12 @@ class CriarPedido(LoginRequiredMixin, CreateView):
             return self.form_invalid(form)
 
         form.instance.id_usuario = usuario
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            "Pedido de adoção enviado! Acompanhe o andamento em Pedidos."
+        )
+        return response
 
 
 class DetalhesPedido(LoginRequiredMixin, DetailView):
@@ -221,16 +315,54 @@ class DetalhesPedido(LoginRequiredMixin, DetailView):
         )
 
 
-class AtualizarPedido(LoginRequiredMixin, UpdateView):
-    model = models.PedidoDoacao
-    form_class = AtualizarPedidoForm
-    template_name = "pedidos/atualizar_pedido.html"
-    success_url = reverse_lazy("polls:listar_pedidos")
+@login_required
+@require_POST
+def aceitar_pedido(request, pk):
+    pedido = get_object_or_404(
+        models.PedidoDoacao,
+        pk=pk,
+        id_ofertaDoacao__doador__conta=request.user
+    )
+    Status = models.PedidoDoacao.StatusPedido
 
-    def get_queryset(self):
-        return models.PedidoDoacao.objects.filter(
-            id_ofertaDoacao__doador__conta=self.request.user
+    with transaction.atomic():
+        oferta = models.OfertaDoacao.objects.select_for_update().get(
+            pk=pedido.id_ofertaDoacao_id
         )
+        pedido.refresh_from_db()
+
+        if pedido.status_pedido != Status.PENDENTE:
+            messages.error(request, "Apenas pedidos pendentes podem ser aceitos.")
+        elif oferta.pedidodoacao_set.filter(status_pedido=Status.ACEITO).exists():
+            messages.error(request, "Você já aceitou um pedido para esta oferta.")
+        else:
+            pedido.status_pedido = Status.ACEITO
+            pedido.save(update_fields=["status_pedido"])
+            oferta.status = "PRC"
+            oferta.save(update_fields=["status"])
+            messages.success(request, "Pedido aceito com sucesso.")
+
+    return redirect("polls:detalhes_oferta", pk=oferta.pk)
+
+
+@login_required
+@require_POST
+def recusar_pedido(request, pk):
+    pedido = get_object_or_404(
+        models.PedidoDoacao,
+        pk=pk,
+        id_ofertaDoacao__doador__conta=request.user
+    )
+    Status = models.PedidoDoacao.StatusPedido
+
+    if pedido.status_pedido != Status.PENDENTE:
+        messages.error(request, "Apenas pedidos pendentes podem ser recusados.")
+    else:
+        pedido.status_pedido = Status.RECUSADO
+        pedido.save(update_fields=["status_pedido"])
+        messages.success(request, "Pedido recusado.")
+
+    return redirect("polls:detalhes_oferta", pk=pedido.id_ofertaDoacao_id)
 
 
 def home_view(request):

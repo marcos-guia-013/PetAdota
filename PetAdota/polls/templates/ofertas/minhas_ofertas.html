@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Minhas ofertas{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="page-title h2 mb-1"><i class="bi bi-box2-heart me-2"></i>Minhas ofertas</h1>
+        <p class="text-body-secondary mb-0">Veja os pedidos de adoção recebidos em cada uma das suas ofertas.</p>
+    </div>
+
+    <a href="{% url 'polls:criar_oferta' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Cadastrar nova oferta
+    </a>
+</div>
+
+{% if ofertas %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        {% for oferta in ofertas %}
+            <div class="col">
+                <div class="card h-100 card-hover overflow-hidden">
+                    <div class="position-relative">
+                        {% include "partials/_foto_animal.html" with animal=oferta.animal %}
+                        <span class="badge-float">
+                            {% include "partials/_status_oferta.html" with status=oferta.status label=oferta.get_status_display %}
+                        </span>
+                    </div>
+
+                    <div class="card-body">
+                        <h2 class="h5 card-title mb-1">
+                            <a href="{% url 'polls:detalhes_oferta' oferta.pk %}" class="stretched-link text-decoration-none text-reset">
+                                {{ oferta.animal.get_especie_display }}
+                            </a>
+                        </h2>
+                        <p class="text-body-secondary small mb-3">
+                            <i class="bi bi-rulers me-1"></i>{{ oferta.animal.get_porte_display }}
+                            <span class="mx-1">·</span>
+                            <i class="bi bi-calendar3 me-1"></i>{{ oferta.data_criacao|date:"d/m/Y" }}
+                        </p>
+
+                        <p class="card-text mb-0">{{ oferta.descricao|default:oferta.animal.descricao|truncatechars:120 }}</p>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 pt-0 pb-3">
+                        {% if oferta.total_pedidos %}
+                            <span class="fw-semibold text-primary">
+                                <i class="bi bi-envelope-heart me-1"></i>{{ oferta.total_pedidos }} pedido{{ oferta.total_pedidos|pluralize }} recebido{{ oferta.total_pedidos|pluralize }}
+                            </span>
+                        {% else %}
+                            <span class="text-body-secondary">
+                                <i class="bi bi-envelope me-1"></i>Nenhum pedido recebido
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <div class="display-3 mb-2">🐾</div>
+            <p class="lead text-body-secondary mb-3">Você ainda não cadastrou nenhuma oferta.</p>
+            <a href="{% url 'polls:criar_oferta' %}" class="btn btn-accent fw-semibold">
+                <i class="bi bi-plus-lg me-1"></i>Cadastrar oferta
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

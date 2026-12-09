@@ -6,7 +6,11 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'polls:listar_ofertas' %}">Ofertas</a></li>
+        {% if eh_doador %}
+            <li class="breadcrumb-item"><a href="{% url 'polls:minhas_ofertas' %}">Minhas ofertas</a></li>
+        {% else %}
+            <li class="breadcrumb-item"><a href="{% url 'polls:listar_ofertas' %}">Ofertas</a></li>
+        {% endif %}
         <li class="breadcrumb-item active" aria-current="page">Detalhes</li>
     </ol>
 </nav>
@@ -65,7 +69,7 @@
 
         <div class="d-grid gap-2 d-sm-flex mt-4">
             {% if user.is_authenticated and oferta.doador.conta_id != user.id and oferta.status == "DIS" and not oferta.animal.adotado %}
-                <a href="{% url 'polls:criar_pedido' %}" class="btn btn-accent fw-semibold">
+                <a href="{% url 'polls:criar_pedido_oferta' oferta.pk %}" class="btn btn-accent fw-semibold">
                     <i class="bi bi-heart-fill me-1"></i>Solicitar adoção
                 </a>
             {% endif %}
@@ -76,11 +80,71 @@
                 </a>
             {% endif %}
 
-            <a href="{% url 'polls:listar_ofertas' %}" class="btn btn-outline-secondary ms-sm-auto">
+            <a href="{% if eh_doador %}{% url 'polls:minhas_ofertas' %}{% else %}{% url 'polls:listar_ofertas' %}{% endif %}" class="btn btn-outline-secondary ms-sm-auto">
                 <i class="bi bi-arrow-left me-1"></i>Voltar
             </a>
         </div>
     </div>
 </div>
+
+{% if eh_doador %}
+    <section class="mt-5">
+        <h2 class="page-title h4 mb-3">
+            <i class="bi bi-envelope-heart me-2"></i>Pedidos recebidos ({{ pedidos|length }})
+        </h2>
+
+        {% if tem_pedido_aceito %}
+            <div class="alert alert-success" role="status">
+                <i class="bi bi-check-circle me-1"></i>Você já aceitou um pedido para esta oferta. Os demais não podem mais ser aceitos.
+            </div>
+        {% endif %}
+
+        {% if pedidos %}
+            <div class="list-group shadow-sm">
+                {% for pedido in pedidos %}
+                    <div class="list-group-item p-3">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <h3 class="h5 mb-0">{{ pedido.id_usuario.nome }}</h3>
+                                    {% include "partials/_status_pedido.html" with status=pedido.status_pedido label=pedido.get_status_pedido_display %}
+                                </div>
+                                <p class="text-body-secondary small mb-0">
+                                    <i class="bi bi-hash me-1"></i>ID do usuário: {{ pedido.id_usuario.pk }}
+                                    <span class="mx-1">·</span>
+                                    <i class="bi bi-calendar3 me-1"></i>{{ pedido.data_pedido|date:"d/m/Y H:i" }}
+                                </p>
+                            </div>
+
+                            {% if pedido.status_pedido == "PE" %}
+                                <div class="d-grid gap-2 d-sm-flex">
+                                    <form method="post" action="{% url 'polls:aceitar_pedido' pedido.pk %}" class="d-grid">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-primary btn-sm"{% if tem_pedido_aceito %} disabled{% endif %}>
+                                            <i class="bi bi-check-lg me-1"></i>Aceitar pedido
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'polls:recusar_pedido' pedido.pk %}" class="d-grid">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-x-lg me-1"></i>Recusar pedido
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <div class="display-3 mb-2">📭</div>
+                    <p class="lead text-body-secondary mb-0">Nenhum pedido recebido nesta oferta.</p>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+{% endif %}
 
 {% endblock %}

@@ -6,7 +6,7 @@
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'polls:listar_pedidos' %}">Pedidos</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'polls:listar_pedidos' %}">Meus pedidos</a></li>
         <li class="breadcrumb-item active" aria-current="page">Pedido {{ pedido.pk }}</li>
     </ol>
 </nav>
@@ -43,11 +43,6 @@
                     <a href="{% url 'polls:listar_pedidos' %}" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1"></i>Voltar
                     </a>
-                    {% if user.is_authenticated and pedido.id_ofertaDoacao.doador.conta_id == user.id %}
-                        <a href="{% url 'polls:atualizar_pedido' pedido.pk %}" class="btn btn-primary">
-                            <i class="bi bi-pencil me-1"></i>Atualizar pedido
-                        </a>
-                    {% endif %}
                 </div>
             </div>
         </div>

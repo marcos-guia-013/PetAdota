@@ -272,9 +272,15 @@
                     </li>
                     {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link {% if url_name == 'listar_pedidos' or url_name == 'detalhes_pedido' %}active{% endif %}"
+                        <a class="nav-link {% if url_name == 'minhas_ofertas' %}active{% endif %}"
+                           href="{% url 'polls:minhas_ofertas' %}">
+                            <i class="bi bi-box2-heart me-1"></i>Minhas ofertas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if url_name == 'listar_pedidos' or url_name == 'detalhes_pedido' or url_name == 'criar_pedido' or url_name == 'criar_pedido_oferta' %}active{% endif %}"
                            href="{% url 'polls:listar_pedidos' %}">
-                            <i class="bi bi-envelope-heart me-1"></i>Pedidos
+                            <i class="bi bi-envelope-heart me-1"></i>Meus pedidos
                         </a>
                     </li>
                     {% endif %}
